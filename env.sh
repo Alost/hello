@@ -190,6 +190,52 @@ EOF
   source ~/.bashrc
 }
 
+svc() {
+  local cmd="${1:-}"
+  shift 1 || true
+  case "$cmd" in
+  add)
+    add_srv "$@"
+    ;;
+  status | list | ls | "")
+    svd ctl status "$@"
+    ;;
+  remove | delete | rm)
+    svd ctl stop "$@"
+    svd ctl remove "$@"
+    for app in "$@"; do
+      rm -f /usr/local/etc/svd/conf.d/$app.conf
+    done
+    svd ctl update
+    ;;
+  update | reload)
+    svd ctl update
+    ;;
+  cat)
+    local dir=/usr/local/etc/svd/conf.d
+    if [[ $# -eq 0 ]]; then
+      echo "# $dir"
+      ls -lh $dir
+      return
+    fi
+    for app in "$@"; do
+      local f=$dir/$app.conf
+      if [ -f $f ]; then
+        echo "# $f" && cat "$f" && echo
+      else
+        echo "$f not exists"
+      fi
+    done
+    ;;
+  tail | log)
+    svd ctl tail "$@"
+    ;;
+  *)
+    svd ctl "$cmd" "$@"
+    ;;
+  esac
+}
+
 download_bin() {
   local name=$(basename "$1")
   download_file "$1" "https://github.com/Alost/httpbin/releases/download/latest/$name-$(uname -m)" && chmod +x "$1"
