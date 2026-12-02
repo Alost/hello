@@ -93,6 +93,12 @@ if is_on APP_SHELL_DEBUG; then
   exec bash -i
 fi
 
+if [ -f "$APP_DIR/.env" ]; then
+  set -a
+  source "$APP_DIR/.env"
+  set +a
+fi
+
 export CACHE_DIR=$APP_DIR/.cache
 gen_cache() {
   [ $2 -gt 4 ] && return
@@ -199,7 +205,7 @@ ct_build_args() {
     envs+=("$v=${!v-}")
   done
   CT_ARGS=(-v 0 --kill-on-exit
-    -0 -r "$RFS_DIR" -w /root -b "$ROOT_DIR:/root"
+    -0 -r "$RFS_DIR" -w /root -b "$ROOT_DIR:/root" -b "$APP_DIR:/root/host"
     -b /dev -b /sys -b /proc
     -b /etc/host.conf -b /etc/hosts -b /etc/nsswitch.conf -b /etc/resolv.conf
     -b /run

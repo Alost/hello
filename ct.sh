@@ -5,6 +5,12 @@ export TZ="Asia/Shanghai"
 
 export BIN_DIR=/usr/local/bin
 
+if [ -f "/root/.env" ]; then
+  set -a
+  source "/root/.env"
+  set +a
+fi
+
 install_svd() {
   info "install svd"
   if ! have svd; then
