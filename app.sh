@@ -137,7 +137,8 @@ export PATH=$BIN_DIR:$PATH
 
 if is_direct_exec; then
   if [ -z "${LOG_REDIRECTED:-}" ]; then
-    exec > >(tee -a "$ROOT_DIR/app.log") 2>&1
+    mkdir -p $ROOT_DIR/log
+    exec > >(tee -a $ROOT_DIR/log/app.log) 2>&1
     export LOG_REDIRECTED=1
   fi
 fi
@@ -238,7 +239,7 @@ install_pot() {
     cat >$ROOT_DIR/.bash_aliases <<'EOF'
 alias reboot='pkill -9 -f pot'
 reset_system() {
-  touch /root/host/.clean; reboot
+  touch /root/.host/.clean; reboot
 }
 EOF
     cat >>$ROOT_DIR/.bashrc <<'EOF'
@@ -265,7 +266,7 @@ ct_build_args() {
     envs+=("$v=${!v-}")
   done
   CT_ARGS=(-v 0 --kill-on-exit
-    -0 -r "$RFS_DIR" -w /root -b "$ROOT_DIR:/root" -b "$APP_DIR:/root/host"
+    -0 -r "$RFS_DIR" -w /root -b "$ROOT_DIR:/root" -b "$APP_DIR:/root/.host"
     -b /dev -b /sys -b /proc
     -b /etc/host.conf -b /etc/hosts -b /etc/nsswitch.conf -b /etc/resolv.conf
     -b /run

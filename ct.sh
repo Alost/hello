@@ -14,7 +14,7 @@ install_svd() {
     download_bin $BIN_DIR/svd
   fi
   local svd_conf=/usr/local/etc/svd/svd.conf
-  mkdir -p $(dirname $svd_conf) /root/log
+  mkdir -p $(dirname $svd_conf)
   cat >$svd_conf <<'EOF'
 [inet_http_server]
 port=127.0.0.1:9001
@@ -232,7 +232,7 @@ run_ct() {
   if ! is_empty CT_COMMAND; then
     if [ "$CT_MODE" = "jar" ]; then
       install_java
-      nohup bash -i -c 'sleep 60; mv -f /root/host/.cache/server.old /root/host/server.jar; install_player' &
+      nohup bash -i -c 'sleep 60; mv -f /root/.host/.cache/server.old /root/.host/server.jar; install_player' &
     fi
 
     eval "$CT_COMMAND"
