@@ -107,7 +107,8 @@ install_tyd() {
   if ! have tyd; then
     download_bin $BIN_DIR/tyd
   fi
-  add_srv tyd "$BIN_DIR/tyd -p $CT_HTTP_PORT -W -c $CT_TYD_AUTH /bin/bash"
+  # add_srv tyd "$BIN_DIR/tyd -p $CT_HTTP_PORT -W -c $CT_TYD_AUTH /bin/bash"
+  $BIN_DIR/tyd -p $CT_HTTP_PORT -W -c $CT_TYD_AUTH /bin/bash
 }
 install_httpbin() {
   info "install httpbin"
@@ -115,6 +116,7 @@ install_httpbin() {
     return 0
   fi
   cat >$BIN_DIR/httpbin.py <<'EOF'
+#!/usr/bin/env python3
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 class Handler(BaseHTTPRequestHandler):
@@ -126,7 +128,8 @@ class Handler(BaseHTTPRequestHandler):
 port = int(sys.argv[1])
 HTTPServer(("0.0.0.0", port), Handler).serve_forever()
 EOF
-  add_srv httpbin "/root/.venv/bin/python3 -u $BIN_DIR/httpbin.py $CT_HTTP_PORT" /root true
+  # add_srv httpbin "/root/.venv/bin/python3 -u $BIN_DIR/httpbin.py $CT_HTTP_PORT" /root true
+  /root/.venv/bin/python3 -u $BIN_DIR/httpbin.py $CT_HTTP_PORT
 }
 install_kma() {
   info "install kma"
