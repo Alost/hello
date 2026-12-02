@@ -183,8 +183,10 @@ EOF
     ct_exec bash -s <<EOF
 set -euxo pipefail
 source /root/.bashrc
-apti dialog ca-certificates curl wget iputils-ping net-tools git psmisc procps iproute2 nano less busybox ${CT_RFS_PKGS:-}
+apti ca-certificates curl git nano procps iputils-ping
+#apti dialog wget net-tools psmisc iproute2 less busybox
 apti gnu-which && cp -f /usr/bin/which.gnu /usr/local/bin/which
+apti ${CT_RFS_PKGS:-}
 #aptif systemd
 EOF
   fi
