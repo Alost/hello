@@ -190,7 +190,7 @@ subreaper() {
   case "$pid1_comm" in
   java)
     info "pid1 $pid1_comm is not init, restart with subreaper"
-    install_python
+    install_uv
     cat >$BIN_DIR/subreaper.py <<'EOF'
 #!/usr/bin/env python3
 import ctypes
@@ -301,7 +301,6 @@ main() {
   fi
 
   if ! is_empty CT_MODE; then
-    install_uv
     subreaper
   fi
 
