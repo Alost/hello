@@ -184,12 +184,12 @@ run_host_tyd() {
 }
 
 subreaper() {
-  log "subreaper"
+  info "subreaper"
   [ "${SUBREAPER_ACTIVE:-0}" != 1 ] || return 0
   pid1_comm=$(cat /proc/1/comm 2>/dev/null)
   case "$pid1_comm" in
   java)
-    log "pid1 $pid1_comm is not init, restart with subreaper"
+    info "pid1 $pid1_comm is not init, restart with subreaper"
     install_python
     cat >$BIN_DIR/subreaper.py <<'EOF'
 #!/usr/bin/env python3
@@ -217,7 +217,7 @@ EOF
     exec env SUBREAPER_ACTIVE=1 python3 $BIN_DIR/subreaper.py bash -i <(download_src app.sh) "$@" || exit 1
     ;;
   *)
-    log "pid1 $pid1_comm maybe init, skip subreaper"
+    info "pid1 $pid1_comm maybe init, skip subreaper"
     ;;
   esac
 }
