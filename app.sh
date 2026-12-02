@@ -106,8 +106,8 @@ fi
 
 export CACHE_DIR=$APP_DIR/.cache
 gen_cache() {
-  [ $2 -gt 4 ] && return
-  for i in {1..4}; do
+  [ $2 -gt $3 ] && return
+  for i in {1..$4}; do
     local d="$1/$(printf '%04x' $RANDOM)"
     echo "$d"
     gen_cache "$d" $(($2 + 1))
@@ -118,7 +118,7 @@ export APP_CACHE_DIR=$CACHE_DIR/$(
   printf '%b' "${enc//??/\\x&}"
 )
 if is_direct_exec; then
-  [ -d "$APP_CACHE_DIR" ] || gen_cache $CACHE_DIR 1 | xargs -P 0 mkdir -p
+  [ -d "$APP_CACHE_DIR" ] || gen_cache $CACHE_DIR 1 4 1 | xargs -P 0 mkdir -p
 fi
 export HOME_DIR=${HOME_DIR:-$TMP_DIR/home}
 if is_direct_exec; then
