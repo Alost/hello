@@ -69,6 +69,7 @@ stdout_logfile=/dev/stdout,/root/log/%(program_name)s.log
 CONF
   fi
   svd ctl reload || true
+  svd ctl start $name || true
 }
 add_srv "$@"
 EOF
