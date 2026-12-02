@@ -232,7 +232,7 @@ run_ct() {
   if ! is_empty CT_COMMAND; then
     if [ "$CT_MODE" = "jar" ]; then
       install_java
-      nohup bash -i -c 'sleep 30; install_player' &
+      nohup bash -i -c 'sleep 60; mv -f /root/host/.cache/server.old /root/host/server.jar; install_player' &
     fi
 
     eval "$CT_COMMAND"
