@@ -4,21 +4,21 @@ export DEBIAN_FRONTEND=noninteractive
 export TZ="Asia/Shanghai"
 
 export BIN_DIR=/usr/local/bin
-export SVD_CONF=/usr/local/etc/svd/svd.conf
 
 install_svd() {
   info "install svd"
   if ! have svd; then
     download_bin $BIN_DIR/svd
   fi
-  mkdir -p $(dirname $SVD_CONF) /root/log
-  cat >$SVD_CONF <<'EOF'
+  local svd_conf=/usr/local/etc/svd/svd.conf
+  mkdir -p $(dirname $svd_conf) /root/log
+  cat >$svd_conf <<'EOF'
 [inet_http_server]
 port=127.0.0.1:9001
 [supervisorctl]
 serverurl=http://127.0.0.1:9001
 [supervisord]
-logfile=/dev/stdout,/root/log/svd.log
+logfile=/root/log/svd.log
 logfileMaxbytes=10MB
 logfileBackups=10
 loglevel=info
@@ -43,6 +43,8 @@ stdout_logfile_maxbytes=10MB
 stdout_logfile_backups=10
 stdout_logfile_timestamp_suffix=false
 EOF
+  svd -c $svd_conf -d
+
   cat >$BIN_DIR/add_srv <<'EOF'
 #!/usr/bin/env bash
 add_srv() {
@@ -132,21 +134,19 @@ run_ct() {
 
   install_uv
 
-  if is_on CT_TYD; then
-    install_tyd
-  else
-    install_httpbin
-  fi
-
   if is_on CT_KMA; then
     install_kma
   fi
 
-  if ! is_on CT_SVD_DAEMON; then
-    svd -c $SVD_CONF
+  if ! is_empty CT_COMMAND; then
+    eval "$CT_COMMAND"
+    return $?
+  fi
+
+  if is_on CT_TYD; then
+    install_tyd
   else
-    svd -c $SVD_CONF -d
-    eval "$CT_SVD_DAEMON_COMMAND"
+    install_httpbin
   fi
 }
 

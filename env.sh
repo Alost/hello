@@ -18,6 +18,12 @@ is_on() {
   *) return 1 ;;
   esac
 }
+is_empty() {
+  [ -z "${!1:-}" ]
+}
+is_unset() {
+  [ -z "${!1+x}" ]
+}
 
 install_pkg() {
   if ! env DEBIAN_FRONTEND=noninteractive \
@@ -234,6 +240,9 @@ svc() {
     svd ctl "$cmd" "$@"
     ;;
   esac
+}
+is_app_online() {
+
 }
 
 download_bin() {
