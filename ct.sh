@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
 
-export DEBIAN_FRONTEND=noninteractive
-export TZ="Asia/Shanghai"
-
 export BIN_DIR=/usr/local/bin
 
 if [ -f "/root/.env" ]; then
