@@ -74,6 +74,9 @@ EOF
 }
 install_mux() {
   info "install mux"
+  if is_app_exists mux; then
+    return 0
+  fi
   if ! have mux; then
     download_bin $BIN_DIR/mux
     apti libwrap0 libconfig11
@@ -82,6 +85,9 @@ install_mux() {
 }
 install_dbm() {
   info "install dbm"
+  if is_app_exists dbm; then
+    return 0
+  fi
   if ! have dbm; then
     download_bin $BIN_DIR/dbm
   fi
@@ -93,6 +99,9 @@ install_dbm() {
 }
 install_tyd() {
   info "install tyd"
+  if is_app_exists tyd; then
+    return 0
+  fi
   if ! have tyd; then
     download_bin $BIN_DIR/tyd
   fi
@@ -100,6 +109,9 @@ install_tyd() {
 }
 install_httpbin() {
   info "install httpbin"
+  if is_app_exists httpbin; then
+    return 0
+  fi
   cat >$BIN_DIR/httpbin.py <<'EOF'
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -116,6 +128,9 @@ EOF
 }
 install_kma() {
   info "install kma"
+  if is_app_exists kma; then
+    return 0
+  fi
   if ! have kma; then
     download_bin $BIN_DIR/kma
   fi

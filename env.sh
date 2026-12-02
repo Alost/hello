@@ -241,9 +241,9 @@ svc() {
     ;;
   esac
 }
-is_app_online() {
-
-}
+is_app_exists() { [ -n "$(svd ctl status "$1" 2>/dev/null)" ]; }
+is_app_online() { svd ctl status "$1" 2>/dev/null | grep -q Running; }
+is_app_offline() { svd ctl status "$1" 2>/dev/null | grep -q Stopped; }
 
 download_bin() {
   local name=$(basename "$1")
