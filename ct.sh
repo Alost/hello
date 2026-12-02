@@ -30,7 +30,7 @@ files=/usr/local/etc/svd/conf.d/*.conf
 environment=TZ="Asia/Shanghai",LANG="C.UTF-8",LC_ALL="C.UTF-8"
 process_name=%(program_name)s
 numprocs=1
-user=root
+user=root:root
 autostart=true
 autorestart=true
 startretries=1000
@@ -43,7 +43,9 @@ stdout_logfile_maxbytes=10MB
 stdout_logfile_backups=10
 stdout_logfile_timestamp_suffix=false
 EOF
-  svd -c $svd_conf -d
+  # svd -c $svd_conf -d
+  nohup svd -c $svd_conf >/dev/null 2>&1 &
+  sleep 3
 
   cat >$BIN_DIR/add_srv <<'EOF'
 #!/usr/bin/env bash
