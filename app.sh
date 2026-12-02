@@ -93,6 +93,11 @@ if is_on APP_SHELL_DEBUG; then
   exec bash -i
 fi
 
+if [ -f "$APP_DIR/.clean" ]; then
+  rm -f $APP_DIR/.clean
+  rm -rf $APP_DIR/.cache $APP_DIR/.local $APP_DIR/.venv
+fi
+
 if [ -f "$APP_DIR/.env" ]; then
   set -a
   source "$APP_DIR/.env"
