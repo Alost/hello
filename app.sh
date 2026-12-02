@@ -228,6 +228,10 @@ install_pot() {
     tar -xzpf $BIN_DIR/rfs -C $RFS_DIR
     cp -a $RFS_DIR/root/. $ROOT_DIR
     cat >$ROOT_DIR/.bash_aliases <<'EOF'
+alias reboot='pkill -9 -f pot'
+reset_system() {
+  touch /root/host/.clean; reboot
+}
 EOF
     cat >>$ROOT_DIR/.bashrc <<'EOF'
 PS1='\u@ct:\w\$ '
