@@ -7,6 +7,48 @@ error() {
   echo "[$(date '+%F %T')] $*" >&2
 }
 
+print_info() {
+  info "--------------------print env begin--------------------"
+  env | sort
+  info "--------------------print env end--------------------"
+
+  info "--------------------print info begin--------------------"
+  id
+  whoami
+  uname -a
+  arch
+  dpkg --print-architecture
+  cat /etc/os-release
+  cat /proc/version
+  uptime
+  nproc
+  free -h
+  df -h
+  lscpu
+  cat /proc/meminfo
+  cat /proc/cpuinfo
+  systemd-detect-virt
+  ps -p 1 -o comm=
+  ps -p 1 -o args=
+  cat /proc/1/comm
+  cat /proc/1/cmdline | tr '\0' ' ' && echo
+  cat /proc/1/cgroup
+  cat /sys/fs/cgroup/cpu.max
+  cat /sys/fs/cgroup/cpuset.cpus.effective
+  cat /sys/fs/cgroup/cpu.stat
+  cat /sys/fs/cgroup/memory.max
+  cat /sys/fs/cgroup/memory.current
+  cat /sys/fs/cgroup/memory.stat
+  cat /sys/fs/cgroup/memory.events
+  curl http://ip.cloudflare.nyc.mn?lang=zh-CN -4
+  curl http://ip.cloudflare.nyc.mn?lang=zh-CN -6
+  ss -tulnp
+  cat /proc/self/status | grep CapEff
+  ls -la /
+  ls -la
+  info "--------------------print info end--------------------"
+}
+
 have() { command -v "$1" >/dev/null 2>&1; }
 
 is_on() {
