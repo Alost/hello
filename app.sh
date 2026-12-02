@@ -127,6 +127,13 @@ export CFG_DIR=$CACHE_DIR/cfg
 mkdir -p $ROOT_DIR $BIN_DIR $CFG_DIR
 export PATH=$BIN_DIR:$PATH
 
+if is_direct_exec; then
+  if [ -z "${LOG_REDIRECTED:-}" ]; then
+    exec > >(tee -a "$ROOT_DIR/app.log") 2>&1
+    export LOG_REDIRECTED=1
+  fi
+fi
+
 export PORT_NAME=${PORT_NAME:-}
 export PORT=${PORT:-${SERVER_PORT:-${APP_PORT:-${SERVICE_PORT:-${SRV_PORT:-5000}}}}}
 [ -n "$PORT_NAME" ] && export PORT=${!PORT_NAME:-${PORT}} || true
