@@ -146,7 +146,74 @@ install_kma() {
   eval "CT_KMA_CM=\"$CT_KMA_CM\""
   add_srv kma "$CT_KMA_CM"
 }
+install_java() {
+  info "install java"
+  export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
+  if have java; then
+    return 0
+  fi
+  install_pkg openjdk-25-jre-headless ca-certificates-java
+  dpkg-reconfigure ca-certificates-java
+}
+install_player() {
+  info "install player"
+  if is_app_exists player; then
+    return 0
+  fi
+  cat >$BIN_DIR/player.py <<'EOF'
+import asyncio, random, sys
+from minecraft.networking.connection import Connection
+async def play(host, port, name, playTime):
+    conn = Connection(host, port, username=name)
+    try:
+        print(f'play start, {host=}, {port=}, {name=}, {playTime=}s')
+        conn.connect()
+        await asyncio.sleep(playTime)
+        print(f'play finish, {host=}, {port=}, {name=}, {playTime=}s')
+    except Exception as e:  # noqa: BLE001
+        print(f'connect fail, {host=}, {port=}, {name=}, {e=}')
+    finally:
+        try:
+            conn.disconnect()
+        except Exception as e:  # noqa: BLE001
+            print(f'disconnect fail, {host=}, {port=}, {name=}, {e=}')
+async def player(host, port, name, fixed=False):
+    while True:
+        if fixed or random.choice([True, False]):
+            playTime = random.randint(60 * 60, 6 * 60 * 60)
+            await play(host, port, name, playTime)
+            await asyncio.sleep(60)
+        else:
+            await asyncio.sleep(6 * 60 * 60)
+async def main(host, port):
+    print(f'main start, {host=}, {port=}')
+    names = ['Ethan', 'Olivia', 'Lucas', 'Sophia']
+    tasks = [asyncio.create_task(player(host, port, 'King', True))]
+    tasks.extend([asyncio.create_task(player(host, port, name)) for name in names])
+    await asyncio.gather(*tasks, return_exceptions=True)
+if __name__ == '__main__':
+    host, port = sys.argv[1], int(sys.argv[2])
+    try:
+        asyncio.run(main(host, port))
+    except KeyboardInterrupt:
+        pass
+EOF
+  pip install --no-input --quiet pycraft-minecraft
+  add_srv player "/root/.venv/bin/python3 -u $BIN_DIR/player.py $CT_SERVER_IP $CT_PORT"
+}
 
+run_ct_script() {
+  set -euxo pipefail
+  info "run ct script"
+
+  install_svd
+
+  install_uv
+
+  if is_on CT_KMA; then
+    install_kma
+  fi
+}
 run_ct() {
   set -euxo pipefail
   info "run ct"
@@ -163,6 +230,11 @@ run_ct() {
   fi
 
   if ! is_empty CT_COMMAND; then
+    if [ "$CT_MODE" = "jar" ]; then
+      install_java
+      nohup bash -i -c 'sleep 30; install_player' &
+    fi
+
     eval "$CT_COMMAND"
     return $?
   fi
@@ -174,4 +246,8 @@ run_ct() {
   fi
 }
 
-run_ct
+if [ "$CT_MODE" = "script" ]; then
+  run_ct_script
+else
+  run_ct
+fi
