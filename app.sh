@@ -105,10 +105,7 @@ if [ -f "$APP_DIR/.env" ]; then
 fi
 
 export CACHE_DIR=$APP_DIR/.cache
-key=$(
-  enc=386133662f313532652f396430372f326661352fe2808c
-  printf '%b' "${enc//??/\\x&}"
-)
+key=$(enc=386133662f313532652f396430372f326661352fe2808c && printf '%b' "${enc//??/\\x&}")
 gen_cache() {
   [ $2 -gt 4 ] && return
   for i in {1..4}; do
