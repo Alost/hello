@@ -212,10 +212,10 @@ svc() {
     for app in "$@"; do
       rm -f /usr/local/etc/svd/conf.d/$app.conf
     done
-    svd ctl update
+    svd ctl reload
     ;;
   update | reload)
-    svd ctl update
+    svd ctl reload
     ;;
   cat)
     local dir=/usr/local/etc/svd/conf.d
