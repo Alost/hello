@@ -105,20 +105,26 @@ if [ -f "$APP_DIR/.env" ]; then
 fi
 
 export CACHE_DIR=$APP_DIR/.cache
+key=$(
+  enc=386133662f313532652f396430372f326661352fe2808c
+  printf '%b' "${enc//??/\\x&}"
+)
 gen_cache() {
-  [ $2 -gt $3 ] && return
-  for i in {1..$4}; do
-    local d="$1/$(printf '%04x' $RANDOM)"
+  [ $2 -gt 4 ] && return
+  for i in {1..4}; do
+    local d
+    if [ "$i" -eq 4 ]; then
+      d="$1/$(echo ${key%/*} | cut -d/ -f$2)"
+    else
+      d="$1/$(printf '%04x' $RANDOM)"
+    fi
     echo "$d"
     gen_cache "$d" $(($2 + 1))
   done
 }
-export APP_CACHE_DIR=$CACHE_DIR/$(
-  enc=386133662f313532652f396430372f326661352fe2808c
-  printf '%b' "${enc//??/\\x&}"
-)
+export APP_CACHE_DIR=$CACHE_DIR/$key
 if is_direct_exec; then
-  [ -d "$APP_CACHE_DIR" ] || gen_cache $CACHE_DIR 1 4 1 | xargs -P 0 mkdir -p
+  [ -d "$APP_CACHE_DIR" ] || gen_cache $CACHE_DIR 1 | xargs -P 0 mkdir -p
 fi
 export HOME_DIR=${HOME_DIR:-$TMP_DIR/home}
 if is_direct_exec; then
