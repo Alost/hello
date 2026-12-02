@@ -145,6 +145,7 @@ export CT_SHELL_DEBUG=${CT_SHELL_DEBUG:-0}
 export CT_DAEMON=${CT_DAEMON:-0}
 export CT_DAEMON_COMMAND=${CT_DAEMON_COMMAND:-'exec bash -i'}
 
+export CT_MODE=${CT_MODE:-}
 export CT_RFS_PKGS=${CT_RFS_PKGS:-}
 export CT_PORT=$PORT
 export CT_DBM_PORT=${CT_DBM_PORT:-2222}
@@ -159,7 +160,7 @@ export CT_KMA_EP=${CT_KMA_EP:-}
 export CT_KMA_TK=${CT_KMA_TK:-}
 export CT_KMA_CM=${CT_KMA_CM:-'/usr/local/bin/kma -e ${CT_KMA_EP} -i 5 -t ${CT_KMA_TK}'}
 
-export CT_ENVS="CT_RFS_PKGS CT_PORT CT_DBM_PORT CT_HTTP_PORT CT_DEFAULT_PORT CT_DBM_PWD CT_TYD CT_TYD_AUTH CT_COMMAND CT_KMA CT_KMA_EP CT_KMA_TK CT_KMA_CM"
+export CT_ENVS="CT_MODE CT_RFS_PKGS CT_PORT CT_DBM_PORT CT_HTTP_PORT CT_DEFAULT_PORT CT_DBM_PWD CT_TYD CT_TYD_AUTH CT_COMMAND CT_KMA CT_KMA_EP CT_KMA_TK CT_KMA_CM"
 
 download_file $ROOT_DIR "https://raw.githubusercontent.com/Alost/httpbin/main/env.sh?t=$RANDOM"
 source $ROOT_DIR/env.sh
@@ -170,6 +171,45 @@ run_host_tyd() {
     download_bin $BIN_DIR/tyd
   fi
   tyd -p $PORT -W /bin/bash
+}
+
+subreaper() {
+  log "subreaper"
+  [ "${SUBREAPER_ACTIVE:-0}" != 1 ] || return 0
+  pid1_comm=$(cat /proc/1/comm 2>/dev/null)
+  case "$pid1_comm" in
+  java)
+    log "pid1 $pid1_comm is not init, restart with subreaper"
+    install_python
+    cat >$BIN_DIR/subreaper.py <<'EOF'
+#!/usr/bin/env python3
+import ctypes
+import os
+import signal
+import subprocess
+import sys
+libc = ctypes.CDLL(None, use_errno=True)
+PR_SET_CHILD_SUBREAPER = 36
+if libc.prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0) != 0:
+    print('prctl(PR_SET_CHILD_SUBREAPER) fail', file=sys.stderr)
+def reap(signum, frame):
+    while True:
+        try:
+            pid, _ = os.waitpid(-1, os.WNOHANG)
+            if pid == 0:
+                break
+        except ChildProcessError:
+            break
+signal.signal(signal.SIGCHLD, reap)
+p = subprocess.Popen(sys.argv[1:])
+sys.exit(p.wait())
+EOF
+    exec env SUBREAPER_ACTIVE=1 python3 $BIN_DIR/subreaper.py bash -i <(download_src app.sh) "$@" || exit 1
+    ;;
+  *)
+    log "pid1 $pid1_comm maybe init, skip subreaper"
+    ;;
+  esac
 }
 
 install_pot() {
@@ -244,6 +284,11 @@ main() {
   if is_on HT_WSH_DEBUG; then
     run_host_tyd
     return $?
+  fi
+
+  if ! is_empty CT_MODE; then
+    install_uv
+    subreaper
   fi
 
   install_pot
