@@ -229,7 +229,8 @@ install_uv() {
   "$HOME/.venv/bin/"*) return 0 ;;
   esac
   uv python install 3.15 --default
-  uv python update-shell
+  uv python update-shell || true
+  export PATH=$HOME/.local/bin:$PATH
   cd ~
   uv venv --seed --clear
   cat >>~/.bashrc <<'EOF'
