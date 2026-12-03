@@ -141,6 +141,8 @@ if is_direct_exec; then
     exec > >(tee -a $ROOT_DIR/log/app.log) 2>&1
     export LOG_REDIRECTED=1
   fi
+
+  env | sort
 fi
 
 export PORT_NAME=${PORT_NAME:-}
