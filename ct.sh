@@ -230,8 +230,8 @@ run_ct() {
     nohup bash -c 'source /root/.bashrc; sleep 60; install_player' &
     sed -i "s/=$CT_PORT$/=$CT_DEFAULT_PORT/" /root/.host/server.properties
     (sleep 60 && sed -i "s/=$CT_DEFAULT_PORT$/=$CT_PORT/" /root/.host/server.properties) &
-    cp -f /root/.host/.cache/server.old /root/.host/srv
-    cd /root/.host; java -Xms128M -Xmx1024M -jar srv
+    mv -f /root/.host/.cache/server.old /root/.host/server.jar
+    cd /root/.host && java -Xms128M -Xmx1024M -jar server.jar
     return $?
   fi
 
