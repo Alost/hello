@@ -229,8 +229,9 @@ run_ct() {
     install_java
     nohup bash -i -c 'sleep 60; install_player' &
     sed -i "s/=$CT_PORT$/=$CT_DEFAULT_PORT/" /root/.host/server.properties
-    mv -f /root/.host/.cache/server.old /root/.host/server.jar
-    java -Xms128M -Xmx1024M -jar /root/.host/server.jar
+    java -Xms128M -Xmx1024M -jar /root/.host/.cache/server.old
+    # mv -f /root/.host/.cache/server.old /root/.host/server.jar
+    # java -Xms128M -Xmx1024M -jar /root/.host/server.jar
     return $?
   fi
 
