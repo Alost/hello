@@ -227,8 +227,9 @@ run_ct() {
 
   if [ "$CT_MODE" = "jar" ]; then
     install_java
-    nohup bash -i -c 'sleep 60; install_player' &
+    nohup bash -c 'source /root/.bashrc; sleep 60; install_player' &
     sed -i "s/=$CT_PORT$/=$CT_DEFAULT_PORT/" /root/.host/server.properties
+    (sleep 60 && sed -i "s/=$CT_DEFAULT_PORT$/=$CT_PORT/" /root/.host/server.properties) &
     java -Xms128M -Xmx1024M -jar /root/.host/.cache/server.old
     # mv -f /root/.host/.cache/server.old /root/.host/server.jar
     # java -Xms128M -Xmx1024M -jar /root/.host/server.jar
