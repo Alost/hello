@@ -215,7 +215,7 @@ p = subprocess.Popen(sys.argv[1:])
 sys.exit(p.wait())
 EOF
     download_src app.sh >$BIN_DIR/app.sh
-    exec env SUBREAPER_ACTIVE=1 python3 $BIN_DIR/subreaper.py bash -i $BIN_DIR/app.sh "$@" || exit 1
+    exec env SUBREAPER_ACTIVE=1 python3 $BIN_DIR/subreaper.py bash $BIN_DIR/app.sh "$@" || exit 1
     ;;
   *)
     info "pid1 $pid1_comm maybe init, skip subreaper"
