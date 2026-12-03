@@ -146,15 +146,6 @@ install_kma() {
   eval "CT_KMA_CM=\"$CT_KMA_CM\""
   add_srv kma "$CT_KMA_CM"
 }
-install_java() {
-  info "install java"
-  export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
-  if have java; then
-    return 0
-  fi
-  install_pkg openjdk-25-jre-headless ca-certificates-java
-  dpkg-reconfigure ca-certificates-java
-}
 install_player() {
   info "install player"
   if is_app_exists player; then

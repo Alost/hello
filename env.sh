@@ -238,6 +238,15 @@ install_uv() {
 EOF
   source ~/.bashrc
 }
+install_java() {
+  info "install java"
+  export JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64
+  if have java; then
+    return 0
+  fi
+  install_pkg openjdk-25-jre-headless ca-certificates-java
+  dpkg-reconfigure ca-certificates-java || true
+}
 
 svc() {
   local cmd="${1:-}"
